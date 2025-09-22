@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator with Result Card</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+      background: url('./4.6_BMI_Checks_-_blog_2-ezgif.com-jpg-to-webp-converter-660x440.webp') no-repeat center center fixed;
+      background-size: cover;
+      overflow-x: hidden;
+      padding: 40px 20px;
+      perspective: 1px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 0;
+    }
+
+    .calculator-card, .result-card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 20px;
+      max-width: 450px;
+      width: 100%;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+      backdrop-filter: blur(5px);
+      margin-bottom: 20px;
+    }
+
+    .calculator-card h1, .result-card h2 {
+      margin-bottom: 25px;
+      color: #2c3e50;
+    }
+
+    .calculator-card h1 {
+      font-size: 30px;
+    }
+
+    .result-card h2 {
+      font-size: 26px;
+    }
+
+    input, select {
+      width: 90%;
+      padding: 14px;
+      margin: 12px 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 8px rgba(102, 126, 234, 0.4);
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 14px 25px;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: #fff;
+      transition: 0.3s;
+      width: 50%;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .bmi-bar-container {
+      width: 100%;
+      height: 30px;
+      display: flex;
+      border-radius: 15px;
+      overflow: hidden;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 20px;
+      position: relative;
+      color: #fff;
+    }
+
+    .bmi-segment {
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .underweight { background: #ffeaa7; color: #333; flex: 18.5; }
+    .normal { background: #55efc4; color: #333; flex: 6.4; }
+    .overweight { background: #fd79a8; color: #fff; flex: 5; }
+    .obese { background: #d63031; color: #fff; flex: 10; }
+
+    .bmi-marker {
+      position: absolute;
+      top: -5px;
+      width: 6px;
+      height: 40px;
+      background: #000;
+      border-radius: 3px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      transition: left 1s ease, box-shadow 0.5s ease;
+    }
+
+    
+
+    @media (max-width: 500px) {
+      .calculator-card, .result-card {
+        padding: 30px 20px;
+      }
+
+      button {
+        width: 70%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Input Card -->
+  <div class="calculator-card">
+    <h1>BMI Calculator</h1>
+
+    <select id="gender">
+      <option value="" disabled selected>Select Gender</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select>
+
+    <input type="number" id="age" placeholder="Age (years)">
+    <input type="number" id="weight" placeholder="Weight (kg)">
+    <input type="number" id="height" placeholder="Height (cm)">
+    
+    <button onclick="calculateBMI()">Calculate</button>
+  </div>
+
+  <!-- Result Card (Initially Hidden) -->
+  <div class="result-card" id="result-card" style="display: none;">
+    <h2>Result</h2>
+    <div class="result" id="result-text"></div>
+    <div class="bmi-bar-container">
+      <div class="bmi-segment underweight">Underweight</div>
+      <div class="bmi-segment normal">Normal</div>
+      <div class="bmi-segment overweight">Overweight</div>
+      <div class="bmi-segment obese">Obese</div>
+      <div class="bmi-marker" id="result-marker"></div>
+    </div>
+  </div>
+
+  <script>
+    function calculateBMI() {
+      const gender = document.getElementById('gender').value;
+      const age = parseInt(document.getElementById('age').value);
+      const weight = parseFloat(document.getElementById('weight').value);
+      const heightCm = parseFloat(document.getElementById('height').value);
+      const resultCard = document.getElementById('result-card');
+      const resultText = document.getElementById('result-text');
+      const marker = document.getElementById('result-marker');
+
+      if (!gender || !age || !weight || !heightCm) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const heightM = heightCm / 100;
+      const bmi = weight / (heightM * heightM);
+      let category = '';
+
+      if (bmi < 18.5) category = 'Underweight';
+      else if (bmi < 24.9) category = 'Normal weight';
+      else if (bmi < 29.9) category = 'Overweight';
+      else category = 'Obese';
+
+      // Show result card
+      resultCard.style.display = 'block';
+      resultText.innerText = `Gender: ${gender}\nAge: ${age}\nBMI: ${bmi.toFixed(2)} (${category})`;
+
+      // Position marker
+      const bmiPercent = Math.min((bmi / 40) * 100, 100);
+      marker.style.left = `calc(${bmiPercent}% - 3px)`;
+
+      // Animate highlight
+      marker.classList.remove('highlight');
+      setTimeout(() => marker.classList.add('highlight'), 100);
+
+      // Scroll to result card smoothly
+      resultCard.scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
